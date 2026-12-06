@@ -247,6 +247,7 @@ mjx-container svg{max-width:100%}
 .eqarrows{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 </style>
 <div class="sheet">
+<div role="note" style="display:inline-block;width:fit-content;justify-self:start;align-self:start;background:#800000;color:#fff;font-family:var(--sans,sans-serif);font-size:12.5px;font-weight:600;letter-spacing:.02em;padding:5px 12px;border-radius:4px;margin:0 0 18px">This Article is AI Generated</div>
 <header>
   <div class="titleblock"><div class="kicker">A Companion to Anatomy of a Fill — The Decision</div><h1>Weights in Motion<span class="subtitle">Intraday Portfolio Optimisation with OSQP on a Live Tick Stack in <span style="font-variant-caps:normal;font-feature-settings:normal">q/KDB+</span></span><span class="subtitle" style="font-size:.36em;margin-top:4px">Multi-Strategy &amp; Multi-Period Portfolio Optimization with Constraints</span></h1><div class="byline"><a href="https://rohanshiloh.github.io/port-opt-stack/" style="color:inherit;text-decoration:none">rohanshiloh.github.io/port-opt-stack</a></div></div>
   <div class="meta">KDB-X Community Edition · macOS or Linux<br>~/Code/port-opt-stack<br>OSQP 1.0 · factor model · weights<br><button class="themebtn" id="themebtn" type="button" aria-label="Switch colour theme">Theme: auto</button></div>
@@ -1075,7 +1076,7 @@ c/qosqp.so: c/qosqp.c c/k.h
 	$(CC) $(CFLAGS) $(INC) c/qosqp.c $(LIB) $(RPATH) $(SOFLAGS) -o $@
 
 # the shim's own tests, with no q process: c/test/kmock.c stands in for the runtime
-test:
+test: c/qosqp.so
 	$(CC) $(CFLAGS) $(INC) c/test/test.c c/qosqp.c c/test/kmock.c $(LIB) $(TRPATH) -o c/test/qtest
 	./c/test/qtest
 
