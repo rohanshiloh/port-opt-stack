@@ -51,7 +51,7 @@ optQueries:(
   "select n:count i, firstFailed:sum retried, retrySolved:sum retried and status=`solved, avgMs1:avg ms1, avgMs2:avg ms2 by status1 from solves";
   "select from solves where retried";
   "select n:count i, maxPrimRatio:max primRes%epsPrim, maxDualRatio:max dualRes%epsDual, over1:sum (primRes>epsPrim) or dualRes>epsDual by status from solves";
-  "select rhoUpdates:sum rhoUpdates, solvesWithUpdate:sum rhoUpdates>0, msWithUpdate:avg totalMs where rhoUpdates>0, msWithout:avg totalMs where rhoUpdates=0, lastRhoEstimate:last rhoEstimate from solves";
+  "select rhoUpdates:sum rhoUpdates, solvesWithUpdate:sum rhoUpdates>0, msWithUpdate:(sum totalMs*rhoUpdates>0)%sum rhoUpdates>0, msWithout:(sum totalMs*rhoUpdates=0)%sum rhoUpdates=0, lastRhoEstimate:last rhoEstimate from solves";
   "select n:count i, avgMs:avg totalMs, avgIter:avg iter by rhoUpdates from solves";
   "count widen";
   "select n:count i, avgBefore:avg tauLeftBefore, avgAfter:avg tauAfter, maxAfter:max tauAfter, atReset:sum windowReset from widen";
@@ -60,7 +60,8 @@ optQueries:(
   "target[]";
   "exposures[]";
   "$[MODE=`mpo; plan[]; MODE=`mso; books[]; `single]";
-  ".po.parts[d;cur]";
+  / single mode only: in mpo it would score period 1 alone, in mso the net book with d`alpha, not the strategies' alphas
+  "$[MODE=`single; .po.parts[d;cur]; `singleModeOnly]";
   "`turnoverLeft`budgetLo`budgetHi!((b`u) b`rO;(b`l) b`rB;(b`u) b`rB)";
   "pend";
   "px";
@@ -97,7 +98,7 @@ optQueries:(
   "dmpS:dmpFill[2000]\\[(dmpB;dmpH;dmpZ`h;0n;0;`;0n);til 40]";
   "dmpFT:([] fill:1+til 40; ms:dmpS[;3]; iter:dmpS[;4]; status:dmpS[;5]; tauLeft:dmpS[;6])";
   "dmpFT";
-  "select n:count i, medMs:med totalMs, p90Ms:pct[totalMs;0.9], maxMs:max totalMs, avgIter:avg iter, maxIter:max iter by status from dmpFT";
+  "select n:count i, medMs:med ms, p90Ms:pct[ms;0.9], maxMs:max ms, avgIter:avg iter, maxIter:max iter by status from dmpFT";
   "dmpB:dmpS[39;0]";
   "\\t dmpR2:.qp.solve dmpH2:.po.setup[dmpB;.qp.S 2000]";
   "`status`iter#dmpR2";

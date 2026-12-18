@@ -55,6 +55,8 @@ int main(void){
   /* settings after setup */
   K k=ktn(KS,1); kS(k)[0]=ss("max_iter"); double mi[]={4000};
   CHECK(!iserr(qp_set(h,xD(k,fv(1,mi)))), "set max_iter after setup");
+  K kr=ktn(KS,1); kS(kr)[0]=ss("rho"); double rv[]={2.5};
+  CHECK(!iserr(qp_set(h,xD(kr,fv(1,rv)))), "set rho after setup");
 
   /* errors come back as q errors, never a crash */
   K k2=ktn(KS,1); kS(k2)[0]=ss("nonsense"); double z[]={1};

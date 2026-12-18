@@ -36,8 +36,10 @@ ALPHAS:{system"S ",string x; 0.03*.po.nrm count uni} each 7+til count STRATS;
 b:$[MODE=`single; .po.single d;
     MODE=`mpo;    .po.mpo[d;H;DECAY];
                   .po.mso[d;ALPHAS;CAPS;(count STRATS)#enlist d`h0;(count STRATS)#enlist d`hi]];
-/ 0.95 <= 1'h <= 1: on every period's budget row in mpo, on the net book's in mso
-bud:$[MODE=`mpo; b[`rB]+(b`M1)*til H; b`rB];
+/ 0.95 <= 1'h <= 1: on every period's budget row in mpo. In mso, on the net book's row and on each
+/ strategy's: the strategies' rows are equalities, and the net is sum c_s h_s with sum c_s = 1, so
+/ a band on the net row alone would change nothing: the net would still be forced to sum to 1
+bud:$[MODE=`mpo; b[`rB]+(b`M1)*til H; MODE=`mso; b[`rB],b`rSB; b`rB];
 b[`l]:@[b`l;bud;:;0.95];
 BOX:$[MODE=`mso; (0f;sum CAPS*(count STRATS)#enlist d`hi); (d`lo;d`hi)];   / mso: the net can reach only sum c_s hi_s
 CO:$[MODE=`mso; b`co; 0];                                 / where the net book's columns start

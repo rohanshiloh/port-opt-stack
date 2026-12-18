@@ -168,7 +168,11 @@ K qp_set(K h, K d){
   if((e=handle(h,&s,&i))) return e;
   OSQPSettings st; memcpy(&st,s->settings,sizeof st);
   if((e=settings(d,&st))) return e;
-  return osqp_update_settings(s,&st)? krr("set: that setting cannot change after setup") : kj(0);
+  /* rho is not changed by osqp_update_settings: it has its own call, which refactorises */
+  OSQPFloat r0=s->settings->rho, r1=st.rho; st.rho=r0;
+  if(osqp_update_settings(s,&st)) return krr("set: that setting cannot change after setup");
+  if(r1!=r0 && osqp_update_rho(s,r1)) return krr("set: rho");
+  return kj(0);
 }
 
 K qp_free(K h){

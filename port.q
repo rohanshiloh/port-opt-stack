@@ -178,7 +178,7 @@
   b[`l]:l,(raze st@\:`l),n#0f; b[`u]:u,(raze st@\:`u),n#0f;
   b[`q]:(neg raze caps*alphas),b`q;
   b[`N]:co+b`N; b[`M]:rN+n;
-  .po.pack b,`S`co!(S;co) };
+  .po.pack b,`S`co`rSB!(S;co;M0+(n+1)*til S) };               / rSB: each strategy's budget row
 
 / the strategies' books and the net book from a multi-strategy solution
 .po.books:{[b;x] n:b`n; (n cut (b`co)#x),enlist n#(b`co)_x};
