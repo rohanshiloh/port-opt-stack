@@ -56,6 +56,13 @@ optQueries:(
   "count widen";
   "select n:count i, avgBefore:avg tauLeftBefore, avgAfter:avg tauAfter, maxAfter:max tauAfter, atReset:sum windowReset from widen";
   "select n:count i, maxAfter:max tauAfter by 0D00:01 xbar time from widen";
+  / a retry's first status, and whether the widened tau was really needed: tauAfter is what tauNeed[] said the
+  / repair takes, so tauAfter < tauLeftBefore would mean the problem was feasible and the infeasibility a false alarm
+  "select n:count i by status1 from solves where retried";
+  "`falseAlarm`realShortfall!(sum widen[`tauAfter]<widen`tauLeftBefore; sum widen[`tauAfter]>=widen`tauLeftBefore)";
+  / mso: the cash band on each strategy's budget row, and each book's total: a band on the net row alone does nothing
+  "$[MODE=`mso; (b`l) b`rSB; `msoOnly]";
+  "$[MODE=`mso; sum each 1_flip 0!books[]; `msoOnly]";
   "MODE";
   "target[]";
   "exposures[]";
