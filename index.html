@@ -1928,7 +1928,7 @@ eye:{"f"$x=/:x:til x};                                            / identity mat
 dg:{x@'til count x};                                              / a matrix's diagonal
 ewma:{[T;hl] w:0.5 xexp reverse[til T]%hl; w%sum w};              / newest date weighs most
 mom:{[R;w] flip[R*w] mmu R};                                      / weighted second moment, n×n (R is T×n)
-cov:{[X;F;D] (X mmu F mmu flip X)+D*eye count D};                 / X F X' + diag D
+covM:{[X;F;D] (X mmu F mmu flip X)+D*eye count D};                 / X F X' + diag D
 
 / the base model: factor returns by least squares, Delta from what they leave behind
 base:{[S;X1] P:inv[flip[X1] mmu X1] mmu flip X1; M:eye[count X1]-X1 mmu P;
@@ -1941,7 +1941,7 @@ step:{[S;X1;st] k1:count X1 0; k2:count st[`X2] 0; F:X1,'st`X2;
   G:inv Oi+flip[F] mmu F%st`D;                                    / posterior covariance, k×k
   B:G mmu flip F%st`D;                                            / posterior mean = B r
   Sxz:S mmu flip B; Ezz:G+B mmu Sxz;                              / E[r z'] and E[z z']
-  X2:((k1_'Sxz)-X1 mmu k1_'k1#Ezz) mmu inv k1_'k1_Ezz;
+  X2:((k1 _'Sxz)-X1 mmu k1 _'k1#Ezz) mmu inv k1 _'k1 _Ezz;
   F:X1,'X2;
   D:1e-12|(dg S)+(dg F mmu Ezz mmu flip F)-2*sum each F*Sxz;
   `F1`X2`D!(k1#'k1#Ezz; X2; D)};
@@ -1958,8 +1958,8 @@ S:mom[Rtr;ewma[Ttr;126]];
 b0:base[S;X1];
 st:30 step[S;X1]/ b0,enlist[`X2]!enlist (n;1)#0.01*nrm n;
 
-Vb:cov[X1;b0`F1;b0`D];                                            / base model
-Ve:cov[X1;st`F1;st`D]+(st`X2) mmu flip st`X2;                     / plus the statistical factor
+Vb:covM[X1;b0`F1;b0`D];                                            / base model
+Ve:covM[X1;st`F1;st`D]+(st`X2) mmu flip st`X2;                     / plus the statistical factor
 
 / the optimiser finds what the model misses: compare the minimum-variance portfolio of each
 mv:{[V] x:inv[V] mmu (count V)#1f; x%sum x};
@@ -2675,13 +2675,16 @@ q).qp.updmat[hs;-1_b[`P;4];::]
     <h3><span class="n">B3</span>A Factor the Vendor Missed</h3>
     <div class="where">Run in <span class="tag tany">shell</span></div>
     <p><code>em.q</code> makes 750 days of returns for 50 names from four known factors and one hidden one, gives the base model only the four, and fits the fifth by EM on the first 500 days (EWMA weights, half-life 126 days). Each EM step needs only the weighted second moment S of the returns. The E step gives the factor returns' posterior covariance \(G = (\operatorname{diag}(F, I)^{-1} + \tilde X^{\top}\Delta^{-1}\tilde X)^{-1}\), with \(\tilde X = [X\;X_2]\) and \(B = G\tilde X^{\top}\Delta^{-1}\), and the moments \(E[rz^{\top}] = SB^{\top}\) and \(E[zz^{\top}] = G + BSB^{\top}\); the M step solves for \(X_2\), F and Δ from them. Thirty steps are plenty.</p>
-    <p>The test is the one that matters to an optimiser: the minimum-variance portfolio of each model, held over the last 250 days. A model that misses a factor misses a correlation, the optimiser leans on it, and the portfolio is riskier than the model says. In a Python check of the same algorithm on data drawn the same way, the base model's portfolio realised 42.8 bp a day against 35.9 predicted; the extended model's realised 29.7 against 28.9, and its fitted exposures matched the hidden ones with a correlation of 0.98. The q run draws different random numbers, so its figures differ, but not the pattern.</p>
+    <p>The test is the one that matters to an optimiser: the minimum-variance portfolio of each model, held over the last 250 days. EM finds the hidden factor: its fitted exposures match the true ones with a correlation of 0.984. The extended model's portfolio is the less risky one, 30.7 bp a day against 32.6, and its forecast is the closer, 29.6 predicted against 30.7 realised (4% low); the base model's is 35.1 against 32.6 (7% high). The size and even the direction of the base model's error depend on the draw: a Python run of the same algorithm on other random numbers had it 19% low, at 35.9 predicted against 42.8 realised.</p>
   </div>
   <div class="cmds">
     <div class="code"><pre>$ cd ~/Code/port-opt-stack &amp;&amp; q em.q
-<span class="c">/ prints the |corr| of the fitted exposures with the hidden ones,</span>
-<span class="c">/ then realised and predicted daily risk, in bp, of each model's</span>
-<span class="c">/ minimum-variance portfolio over the 250 test days</span>
+recovered factor: |corr| with the hidden one = 0.9844484
+model    realisedBp predictedBp
+-------------------------------
+base     32.63972   35.05711
+extended 30.71652   29.58872
+<span class="c">/ daily risk, in bp, of each model's minimum-variance portfolio over the 250 test days</span>
 q)st`F1               <span class="c">/ the refreshed 4×4 factor covariance</span>
 q)first each st`X2    <span class="c">/ the added factor's exposures</span></pre></div>
   </div>

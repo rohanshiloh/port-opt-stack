@@ -1109,13 +1109,16 @@ q).qp.updmat[hs;-1_b[`P;4];::]
     <h3><span class="n">B3</span>A Factor the Vendor Missed</h3>
     <div class="where">Run in <span class="tag tany">shell</span></div>
     <p><code>em.q</code> makes 750 days of returns for 50 names from four known factors and one hidden one, gives the base model only the four, and fits the fifth by EM on the first 500 days (EWMA weights, half-life 126 days). Each EM step needs only the weighted second moment S of the returns. The E step gives the factor returns' posterior covariance \(G = (\operatorname{diag}(F, I)^{-1} + \tilde X^{\top}\Delta^{-1}\tilde X)^{-1}\), with \(\tilde X = [X\;X_2]\) and \(B = G\tilde X^{\top}\Delta^{-1}\), and the moments \(E[rz^{\top}] = SB^{\top}\) and \(E[zz^{\top}] = G + BSB^{\top}\); the M step solves for \(X_2\), F and Δ from them. Thirty steps are plenty.</p>
-    <p>The test is the one that matters to an optimiser: the minimum-variance portfolio of each model, held over the last 250 days. A model that misses a factor misses a correlation, the optimiser leans on it, and the portfolio is riskier than the model says. In a Python check of the same algorithm on data drawn the same way, the base model's portfolio realised 42.8 bp a day against 35.9 predicted; the extended model's realised 29.7 against 28.9, and its fitted exposures matched the hidden ones with a correlation of 0.98. The q run draws different random numbers, so its figures differ, but not the pattern.</p>
+    <p>The test is the one that matters to an optimiser: the minimum-variance portfolio of each model, held over the last 250 days. EM finds the hidden factor: its fitted exposures match the true ones with a correlation of 0.984. The extended model's portfolio is the less risky one, 30.7 bp a day against 32.6, and its forecast is the closer, 29.6 predicted against 30.7 realised (4% low); the base model's is 35.1 against 32.6 (7% high). The size and even the direction of the base model's error depend on the draw: a Python run of the same algorithm on other random numbers had it 19% low, at 35.9 predicted against 42.8 realised.</p>
   </div>
   <div class="cmds">
     <div class="code"><pre>$ cd ~/Code/port-opt-stack &amp;&amp; q em.q
-<span class="c">/ prints the |corr| of the fitted exposures with the hidden ones,</span>
-<span class="c">/ then realised and predicted daily risk, in bp, of each model's</span>
-<span class="c">/ minimum-variance portfolio over the 250 test days</span>
+recovered factor: |corr| with the hidden one = 0.9844484
+model    realisedBp predictedBp
+-------------------------------
+base     32.63972   35.05711
+extended 30.71652   29.58872
+<span class="c">/ daily risk, in bp, of each model's minimum-variance portfolio over the 250 test days</span>
 q)st`F1               <span class="c">/ the refreshed 4×4 factor covariance</span>
 q)first each st`X2    <span class="c">/ the added factor's exposures</span></pre></div>
   </div>

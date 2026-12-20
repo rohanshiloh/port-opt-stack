@@ -9,7 +9,7 @@ eye:{"f"$x=/:x:til x};                                            / identity mat
 dg:{x@'til count x};                                              / a matrix's diagonal
 ewma:{[T;hl] w:0.5 xexp reverse[til T]%hl; w%sum w};              / newest date weighs most
 mom:{[R;w] flip[R*w] mmu R};                                      / weighted second moment, n×n (R is T×n)
-cov:{[X;F;D] (X mmu F mmu flip X)+D*eye count D};                 / X F X' + diag D
+covM:{[X;F;D] (X mmu F mmu flip X)+D*eye count D};                 / X F X' + diag D
 
 / the base model: factor returns by least squares, Delta from what they leave behind
 base:{[S;X1] P:inv[flip[X1] mmu X1] mmu flip X1; M:eye[count X1]-X1 mmu P;
@@ -22,7 +22,7 @@ step:{[S;X1;st] k1:count X1 0; k2:count st[`X2] 0; F:X1,'st`X2;
   G:inv Oi+flip[F] mmu F%st`D;                                    / posterior covariance, k×k
   B:G mmu flip F%st`D;                                            / posterior mean = B r
   Sxz:S mmu flip B; Ezz:G+B mmu Sxz;                              / E[r z'] and E[z z']
-  X2:((k1_'Sxz)-X1 mmu k1_'k1#Ezz) mmu inv k1_'k1_Ezz;
+  X2:((k1 _'Sxz)-X1 mmu k1 _'k1#Ezz) mmu inv k1 _'k1 _Ezz;
   F:X1,'X2;
   D:1e-12|(dg S)+(dg F mmu Ezz mmu flip F)-2*sum each F*Sxz;
   `F1`X2`D!(k1#'k1#Ezz; X2; D)};
@@ -39,8 +39,8 @@ S:mom[Rtr;ewma[Ttr;126]];
 b0:base[S;X1];
 st:30 step[S;X1]/ b0,enlist[`X2]!enlist (n;1)#0.01*nrm n;
 
-Vb:cov[X1;b0`F1;b0`D];                                            / base model
-Ve:cov[X1;st`F1;st`D]+(st`X2) mmu flip st`X2;                     / plus the statistical factor
+Vb:covM[X1;b0`F1;b0`D];                                            / base model
+Ve:covM[X1;st`F1;st`D]+(st`X2) mmu flip st`X2;                     / plus the statistical factor
 
 / the optimiser finds what the model misses: compare the minimum-variance portfolio of each
 mv:{[V] x:inv[V] mmu (count V)#1f; x%sum x};
