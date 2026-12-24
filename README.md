@@ -230,11 +230,14 @@ process per terminal, in this order:
     cd ~/Code/port-opt-stack && q opt.q :5013 -p 5015 -mode single   # the optimiser (or -mode mpo, -mode mso)
     cd ~/Code/exec-tca-stack && q feed.q :5010                       # feed, last
     cd ~/Code/port-opt-stack && q lab.q                              # CTRL: status[]
+    cd ~/Code/port-opt-stack && q pay.q                              # Labs B4 and C4: is the book any good; checks itself against bench/pay_expected.csv
 
 ## Benchmarks and the page
 
     make bench                      # c/test/qbench: the shim, driven from C
     python3 bench/runbench.py       # needs numpy, scipy, clarabel
     python3 bench/multistrat.py
+    python3 bench/pay.py            # Labs B4 and C4 (needs osqp); rewrites bench/pay_expected.csv
+    python3 bench/em_worlds.py      # Lab B3 over 200 draws
     python3 doc/charts.py
     python3 doc/build.py            # writes index.html

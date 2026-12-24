@@ -244,3 +244,32 @@ def live_chart(mode):
     return f'<svg viewBox="0 0 {W} {ly+16}" role="img" aria-label="{aria}">' + "".join(o) + "</svg>"
 
 CHARTS.update(live_single=lambda: live_chart("single"), live_mpo=lambda: live_chart("mpo"), live_mso=lambda: live_chart("mso"))
+
+# ── Labs B4 and C4, from bench/pay.json (written by bench/pay.py) ───────────
+def _pay(): return json.load(open(os.path.join(B, "pay.json")))
+def survive():
+    L = _pay()["b4"]["levels"]; f, ya = axis_lin(0, 100, "redraws in which the trade keeps its direction, %", [0, 25, 50, 75, 100])
+    m = len(L[0]["keep"]); xs = [X0 + 8 + (X1 - X0 - 16) * i / (m - 1) for i in range(m)]
+    b = ya + f'<line x1="{X0}" y1="{f(90):.1f}" x2="{X1}" y2="{f(90):.1f}" stroke="var(--fg)" stroke-dasharray="3 3" stroke-width="1"/>' + f'<text x="{X1}" y="{f(90)-5:.1f}" text-anchor="end" {SANS} font-size="10" fill="var(--fg)">90%</text>'
+    for lv, col, at, dy in zip(L, ("--s0", "--sig", "--muted"), (24, 18, 6), (-10, -10, -10)):
+        b += line(xs, [f(100 * v) for v in lv["keep"]], col) + lab(xs[at], f(100 * lv["keep"][at]) + dy, f"doubt of {100*lv['s']:.0f} pt", col)
+    b += "".join(f'<text x="{xs[i]:.1f}" y="251" text-anchor="middle" {MONO} font-size="9.5" fill="var(--muted)">{i+1}</text>' for i in (0, m // 2 - 1, m - 1))
+    b += f'<text x="{X1}" y="267" text-anchor="end" {SANS} font-size="10.5" fill="var(--muted)">today\'s trades, most certain first</text>'
+    a = "; ".join(f"with a doubt of {100*lv['s']:.0f} points, {100*sum(v >= .9 - 1e-9 for v in lv['keep'])/m:.0f}%" for lv in L)
+    return svg(b, f"Share of redraws in which each of {m} trades keeps its direction, sorted. Trades that keep it in nine redraws out of ten: {a}.")
+
+def paid():
+    D = _pay(); lbl = dict(hold="Do nothing", equal="Equal weights", single="One day's α", scaled="α to its horizon", mpo="MPO, 3 days"); j = D["meas"].index("net")
+    av = lambda s, i: 100 * sum(w[i][j] for w in D["c4"][s]) / len(D["c4"][s])
+    x = lambda v: 150 + (v + 4) / 16 * 220; b = f'<text x="150" y="18" {SANS} font-size="10.5" fill="var(--muted)">earned from the signal after costs, % a year</text>'
+    for t in (-4, 0, 4, 8, 12): b += f'<line x1="{x(t):.1f}" y1="30" x2="{x(t):.1f}" y2="236" stroke="var({"--muted" if t == 0 else "--line"})"/><text x="{x(t):.1f}" y="251" text-anchor="middle" {MONO} font-size="9.5" fill="var(--muted)">{t}</text>'
+    for i, r in enumerate(D["rules"]):
+        y = 52 + 40 * i; g, n = av("1", i), av("0", i)
+        b += f'<text x="140" y="{y+4}" text-anchor="end" {SANS} font-size="11.5" fill="var(--fg)">{lbl[r]}</text><line x1="{x(n):.1f}" y1="{y}" x2="{x(g):.1f}" y2="{y}" stroke="var(--line)" stroke-width="3"/>'
+        b += f'<circle cx="{x(n):.1f}" cy="{y}" r="5" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="{x(g):.1f}" cy="{y}" r="5" fill="var(--s0)"/>'
+        if g > 1: b += f'<text x="{x(g)+10:.1f}" y="{y+4}" {MONO} font-size="10" fill="var(--s0)">{g:.1f}</text>'
+        if n < -.1: b += f'<text x="{x(n):.1f}" y="{y-9}" text-anchor="middle" {MONO} font-size="10" fill="var(--bad)">{f"{n:.1f}".replace("-", "−")}</text>'
+    b += f'<circle cx="160" cy="270" r="5" fill="var(--s0)"/><text x="170" y="274" {SANS} font-size="10.5" fill="var(--fg)">the signal works</text><circle cx="280" cy="270" r="5" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="290" y="274" {SANS} font-size="10.5" fill="var(--fg)">the signal is noise</text>'
+    a = "; ".join(f"{lbl[r]} {av('1', i):.1f} and {av('0', i):.1f}" for i, r in enumerate(D["rules"]))
+    return svg(b, f"Percent a year earned from the signal after costs, when the signal works and when it is noise: {a}.")
+CHARTS.update(survive=survive, paid=paid)

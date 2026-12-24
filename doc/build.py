@@ -40,6 +40,17 @@ def sub_src(m):
     t = open(os.path.join(ROOT, m.group(1))).read().rstrip("\n")
     return html.escape(t, quote=False)
 body = re.sub(r"\{\{LC:([^}]+)\}\}", lambda m: lc(m.group(1)), body)
+def lcs(m): return str(round(sum(int(lc(p)) for p in m.group(1).split("+")) / 5) * 5)       # a total, to the nearest five
+body = re.sub(r"\{\{LCS:([^}]+)\}\}", lcs, body)
+# {{PAY:name fmt}}: Labs B4 and C4 from bench/pay_expected.csv and pay.json; {{EM:name fmt}}: Lab B3's 200 worlds
+import json
+PB = json.load(open(os.path.join(ROOT, "bench/pay.json")))["b4"]; EW = json.load(open(os.path.join(ROOT, "bench/em_worlds.json")))
+PAY = {l.split(",")[0]: float(l.split(",")[1]) for l in open(os.path.join(ROOT, "bench/pay_expected.csv")).read().split("\n")[1:] if l}
+PAY.update({"b4.fillMs": PB["fillMs"], **{f"b4.{round(100*v['s'])}.{k}": v[k] for v in PB["levels"] for k in ("ms", "iter", "total")}, **{f"b4.{round(100*v['s'])}.x": v["ms"] / PB["fillMs"] for v in PB["levels"]}})
+EMV = dict(baseR=EW["base"][0], baseP=EW["base"][1], extR=EW["ext"][0], extP=EW["ext"][1], diff=EW["diff"], se=EW["se"], wins=EW["wins"], worlds=EW["worlds"], baseBias=EW["baseBias"], extBias=EW["extBias"], baseLow=EW["baseLow"])
+FMT = dict(d=lambda v: f"{v:.0f}", f1=lambda v: f"{v:.1f}", f2=lambda v: f"{v:.2f}", p0=lambda v: f"{100*v:.0f}", p1=lambda v: f"{100*v:.1f}", s1=lambda v: f"{100*v:+.1f}", bp=lambda v: f"{1e4*v:.0f}")
+fill = lambda D: lambda m: re.sub(r"^-(?=0(\.0+)?$)", "", FMT[m.group(2)](D[m.group(1)])).replace("-", "−")
+body = re.sub(r"\{\{PAY:([\w.]+) (\w+)\}\}", fill(PAY), body); body = re.sub(r"\{\{EM:(\w+) (\w+)\}\}", fill(EMV), body)
 body = re.sub(r"\{\{SRC:([^}]+)\}\}", sub_src, body)
 body = re.sub(r"\{\{CHART:([^}]+)\}\}", lambda m: CHARTS[m.group(1)](), body)
 assert "{{" not in body, body[body.index("{{"):body.index("{{") + 60]
