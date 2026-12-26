@@ -531,7 +531,7 @@ q)b:.po.single d                        <span class="c">/ the same builder as be
   </div>
 
   <h4 class="sub" id="c-var"><span class="n">1.4</span>Variants</h4>
-  <p>Each is a change to bounds or to one block, not a new solver. Tighter constraints shrink the feasible set, so they can only move the efficient frontier down: every constraint has a price, in expected return at a given risk.</p>
+  <p><span class="mnote"><b>Where this began.</b> A set of slides from April 2018, "Portfolio Optimization", with a simpler form of this objective, these variants and the 2009 Skaf and Boyd paper. Soft bounds were on them too, with the penalty written \(\rho\); here ρ is OSQP's step size, so the penalty is \(\gamma\).</span>Each is a change to bounds or to one block, not a new solver. Tighter constraints shrink the feasible set, so they can only move the efficient frontier down: every constraint has a price, in expected return at a given risk.</p>
   <div class="tbl"><table class="wide">
     <thead><tr><th>Variant</th><th>Problem</th><th>In OSQP's shape</th></tr></thead>
     <tbody>
@@ -540,6 +540,7 @@ q)b:.po.single d                        <span class="c">/ the same builder as be
       <tr><td>Short selling</td><td>\(-h_{\text{hi}} \le h \le h_{\text{hi}}\)</td><td>box rows; budget \(\mathbf 1^{\top}h = 0\) for dollar-neutral</td></tr>
       <tr><td>Wealth or leverage</td><td>\(\psi_L \le \sum_i \lvert h_i\rvert \le \psi_U\)</td><td>split \(h = h^+ - h^-\) as the trade is split; one row on \(\mathbf 1^{\top}(h^+ + h^-) \le \psi_U\). Exact for the upper bound only: a lower bound \(\psi_L > 0\) is not convex, because the solver can raise \(h_i^+\) and \(h_i^-\) together to meet it without changing \(h_i\). Drop it, or use a mixed-integer solver.</td></tr>
       <tr><td>A riskless asset</td><td>\(\alpha_i = r_f\); its row and column of \(V\) are zero</td><td>\(\Delta_i = 0\) and row <i>i</i> of \(X\) zero</td></tr>
+      <tr><td>Soft bounds</td><td>\(\max\; \cdots - \sum_i \gamma_i z_i^2\) with \(h_{\text{lo}} \le h - z \le h_{\text{hi}}\): \(z_i\) is how far name <i>i</i> is past its limit, and \(\gamma_i\) the price of being there</td><td>one new column per soft name, −1 in its box row, and \(2\gamma_i\) on the diagonal of <i>P</i>; no new rows. Not built in this stack. It helps when fills and limits clash: in a 40-name test, a name at 8% against a 5% limit, with 2% of turnover left, made the hard problem infeasible, while the soft one sold it down to 6%. Keep \(\gamma\) moderate: in that test OSQP needed 9,650 iterations at \(\gamma = 1\), 56,825 at 10, and had not finished after 200,000 at 100. See <a href="#mistakes">mistake 08</a>.</td></tr>
     </tbody></table></div>
 
   <h4 class="sub" id="c-tcost"><span class="n">1.5</span>Transaction Costs</h4>
